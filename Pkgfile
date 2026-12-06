@@ -58,9 +58,9 @@ vars:
   # Fork-only: a release of github.com/danielclasen/mxlfs, built against this
   # kernel. The checksums are the ones the release publishes beside its
   # source tarball.
-  mxlfs_version: 0.1.0-rc.11
-  mxlfs_sha256: 64ba50c1e7ce52485832cd0a5fc89350280cf95a51b265e070620f67ece4f1cc
-  mxlfs_sha512: 7d61d0e64d085e22037e24ef97959af962ea9c251a09b6991760390972d59c3dde6960d8573729814cd8efece265e679cb782b0b797a960e914193a11e61e127
+  mxlfs_version: 0.2.0
+  mxlfs_sha256: 57d19f0e647543bdbcd83f7cef0c556a5ad516ce36b8bdac6a7585525bc0414a
+  mxlfs_sha512: 002e97adf55f922bd329128f3748caf43e150c38f72503589cdc28b16107881cf00317e64eaefb9b90fae86fe95d38931e193f5002e26875522ae3b30d8f347c
 
   # Fork-only: Intel's out-of-tree E800 driver. Not tracked by renovate: the
   # version is the one the vendored patches in intel-e810-oot-pkg/patches
