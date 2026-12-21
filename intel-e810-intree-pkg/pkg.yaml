@@ -76,6 +76,10 @@ steps:
 
         make -C /src M=$(pwd)/ice modules_install INSTALL_MOD_PATH=/rootfs/usr INSTALL_MOD_DIR=extras INSTALL_MOD_STRIP=1
         make -C /src M=$(pwd)/irdma modules_install INSTALL_MOD_PATH=/rootfs/usr INSTALL_MOD_DIR=extras INSTALL_MOD_STRIP=1
+
+        install -D -m 0644 /src/LICENSES/preferred/GPL-2.0 /rootfs/usr/share/licenses/ice/GPL-2.0
+        install -D -m 0644 /src/LICENSES/preferred/GPL-2.0 /rootfs/usr/share/licenses/irdma/GPL-2.0
+        install -D -m 0644 /src/LICENSES/deprecated/Linux-OpenIB /rootfs/usr/share/licenses/irdma/Linux-OpenIB
     test:
       # Both modules must be in extras/, signed, and carry the vermagic of
       # the kernel they were built against; ice must be the patched build.
@@ -98,6 +102,13 @@ steps:
         grep -qF 'requesting more than supported number of TCs' "${extras}/ice.ko"
       - |
         fhs-validator /rootfs
+    # ice and irdma as the modules declare them: "GPL v2" and "Dual BSD/GPL".
+    sbom:
+      outputPath: /rootfs/usr/share/spdx/intel-e810-intree-pkg.spdx.json
+      version: {{ .linux_version }}
+      licenses:
+        - GPL-2.0-only
+        - GPL-2.0-only OR Linux-OpenIB
 finalize:
   - from: /rootfs
     to: /
