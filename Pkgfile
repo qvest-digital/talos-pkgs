@@ -57,7 +57,10 @@ vars:
 
   # Fork-only: a release of github.com/danielclasen/mxlfs, built against this
   # kernel. The checksums are the ones the release publishes beside its
-  # source tarball.
+  # source tarball. github.com/qvest-digital/mxlfs is a fork that keeps the
+  # source of published builds reachable. GitHub's fork sync carries no
+  # tags, so before a bump fetch the tags from danielclasen/mxlfs and push
+  # them to the fork.
   mxlfs_version: 0.2.0
   mxlfs_sha256: 57d19f0e647543bdbcd83f7cef0c556a5ad516ce36b8bdac6a7585525bc0414a
   mxlfs_sha512: 002e97adf55f922bd329128f3748caf43e150c38f72503589cdc28b16107881cf00317e64eaefb9b90fae86fe95d38931e193f5002e26875522ae3b30d8f347c
