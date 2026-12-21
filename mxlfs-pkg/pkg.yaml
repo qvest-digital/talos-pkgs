@@ -25,12 +25,18 @@ steps:
         mkdir -p /rootfs/usr/lib/modules/$(cat /src/include/config/kernel.release)
 
         make -C /src M=$(pwd)/kernel modules_install INSTALL_MOD_PATH=/rootfs/usr INSTALL_MOD_DIR=extras INSTALL_MOD_STRIP=1
+        install -D -m 0644 LICENSES/GPL-2.0-only.txt /rootfs/usr/share/licenses/mxlfs/GPL-2.0-only.txt
     test:
       - |
         # https://www.kernel.org/doc/html/v4.15/admin-guide/module-signing.html#signed-modules-and-stripping
         find /rootfs/usr/lib/modules -name '*.ko' -exec grep -FL '~Module signature appended~' {} \+
       - |
         fhs-validator /rootfs
+    sbom:
+      outputPath: /rootfs/usr/share/spdx/mxlfs-pkg.spdx.json
+      version: {{ .mxlfs_version }}
+      licenses:
+        - GPL-2.0-only
 finalize:
   - from: /rootfs
     to: /
