@@ -358,4 +358,4 @@ vars:
   gds_nvidia_fs_sha256: 6936aeacfb519a1d6fe66e16281799c20ffe177c2022f831d29f90895f11e339
   gds_nvidia_fs_sha512: c946689b37e1bdcc1835d9500a44f31973a25a630e37fb7e0b02dd9e046849e46a698a2fa6408dfd0a3abe52173970db049c7a38514f01d61ee73185071c072a
 labels:
-  org.opencontainers.image.source: https://github.com/siderolabs/pkgs
+  org.opencontainers.image.source: https://github.com/qvest-digital/talos-pkgs

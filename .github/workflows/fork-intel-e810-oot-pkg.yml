@@ -31,6 +31,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      tag: ${{ steps.build.outputs.tag }}
     steps:
       # Full history: the Makefile takes SOURCE_DATE_EPOCH from the root
       # commit, and bldr writes it into every stage's finalize step. In a
@@ -99,7 +101,11 @@ jobs:
       # Only feat/mxlfs-pkg-v1.14 reads the production kernel ref and pushes the
       # production tag. Any other branch reads the -test kernel ref and
       # pushes <PKGS_TAG>-citest.
+      #
+      # bldr takes image labels from the Pkgfile alone, as fixed strings, so
+      # the commit is written into it before the build.
       - name: build and push intel-e810-oot-pkg
+        id: build
         if: steps.changes.outputs.build == 'true'
         env:
           PKGS_TAG: v1.14.0-48-gf4bda77
@@ -110,6 +116,39 @@ jobs:
             echo "::error::${KERNEL_CACHE} does not exist; run fork-kernel-build first"
             exit 1
           fi
+          label="  org.opencontainers.image.revision: ${GITHUB_SHA}"
+          sed -i "/^  org.opencontainers.image.source: /a\\${label}" Pkgfile
+          grep -qxF "${label}" Pkgfile
           make intel-e810-oot-pkg PUSH=true PLATFORM=linux/amd64 \
             USERNAME=${{ github.repository_owner }} TAG="${PKGS_TAG}${SUFFIX:+-citest}" \
             CI_ARGS="--cache-from=type=registry,ref=${KERNEL_CACHE}"
+          tag="intel-e810-oot-pkg/${PKGS_TAG}${SUFFIX:+-citest}-g${GITHUB_SHA::12}"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+
+  # The git tag keeps the commit a push was built from reachable once the
+  # branch moves or is deleted. A job of its own writes it: docker login
+  # stores the build job's token where the build's tools can read it, so
+  # only this job's token may write to the repository.
+  tag:
+    needs: build
+    if: needs.build.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: tag the commit intel-e810-oot-pkg was built from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          if ! err=$(gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/${TAG}" -f sha="${GITHUB_SHA}" 2>&1 >/dev/null); then
+            # A rerun of the same commit finds its tag in place.
+            sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" \
+              --jq .object.sha) || { echo "${err}"; exit 1; }
+            if [ "${sha}" != "${GITHUB_SHA}" ]; then
+              echo "::error::${TAG} points at ${sha}, not ${GITHUB_SHA}"
+              exit 1
+            fi
+          fi
+          echo "${GITHUB_SHA} tagged ${TAG}"
